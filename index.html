@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: #f1f3f5;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f1f3f5;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      color: #36352E;
+      margin: 0;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 620px;
+      margin: 40px auto;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #6b695b;
+      margin: 0 0 20px;
+    }
+
+    /* PC / tablet: keep input and Search button side by side */
+    #lookup-form {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
+      width: 100%;
+    }
+
+    #lookup-form input {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      padding: 13px 20px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+
+    #lookup-form input:focus {
+      outline: 2px solid #111827;
+      outline-offset: 1px;
+    }
+
+    #lookup-form button {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #009D9F;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    #lookup-form button:hover {
+      background: #FF00F5;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .order-block + .order-block {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+      font-size: 16px;
+    }
+
+    .row.row-note {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+    }
+
+    .row.row-note .value {
+      text-align: right;
+      white-space: pre-wrap;
+    }
+
+    .label {
+      color: #6b7280;
+      flex-shrink: 0;
+    }
+
+    .value {
+      font-weight: 500;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .id-group {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .badge.has-green-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge.has-green-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      flex-shrink: 0;
+    }
+
+    .tone-amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tone-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tone-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .tone-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tone-gray {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .msg {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    /* Queue Rank */
+    .folder-stack {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .folder-item {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .folder-item + .folder-item {
+      margin-top: 8px;
+    }
+
+    .folder-tab {
+      background: #009D9F;
+      min-width: 10px;
+      padding: 0;
+      margin-left: 0;
+      border-radius: 13px 0 0 13px;
+      flex-shrink: 0;
+    }
+
+    .folder-body {
+      flex: 1;
+      min-width: 0;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-left: none;
+      border-radius: 0 13px 13px 0;
+      padding: 15px 18px;
+      box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    /* PC: ID, status, process on the left and account on the right */
+    .folder-head {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .folder-row-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .folder-row-bottom {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .folder-id {
+      font-size: 16px;
+      font-weight: 600;
+      color: #18181b;
+    }
+
+    .folder-account {
+      margin-left: auto;
+      font-size: 15px;
+      color: #6b7280;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* Phone layout */
+    @media (max-width: 600px) {
+      body {
+        padding: 12px 16px;
+      }
+
+      .card {
+        max-width: 100%;
+        margin: 8px auto;
+        padding: 20px 18px;
+        border-radius: 16px;
+      }
+
+      #lookup-form {
+        flex-direction: column;
+      }
+
+      #lookup-form input,
+      #lookup-form button {
+        flex: none;
+        width: 100%;
+        font-size: 16px;
+      }
+
+      .folder-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .folder-row-top {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .folder-row-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .folder-account {
+        margin-left: auto;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Commission Queue</h1>
+    <p class="subtitle">กรอก ID หรือชื่อ Account เท่านั้น</p>
+    <form id="lookup-form">
+      <input id="search-query" type="text" placeholder="COM-26-001 or @han_4416" required>
+      <button type="submit">Search</button>
+    </form>
+    <div id="output"></div>
+
+    <div class="section-title">Queue</div>
+    <div id="queue-board" class="folder-stack">
+      <p class="msg">Loading queue...</p>
+    </div>
+  </div>
+
+  <script>
+    const queueBoard = document.getElementById('queue-board');
+    const form = document.getElementById('lookup-form');
+    const output = document.getElementById('output');
+
+    function isInProgressText(value) {
+      return String(value || '').trim().toLowerCase().includes('in progress');
+    }
+
+    function getBadgeTone(value, type) {
+      const text = String(value || '').toLowerCase();
+
+      if (type === 'payment') {
+        if (
+          text.includes('unpaid') || 
+          text.includes('not paid') || 
+          text.includes('ยังไม่')) {
+          return 'tone-red';
+        }
+
+        if (
+          text.includes('deposit') || 
+          text.includes('half') || 
+          text.includes('partial') || 
+          text.includes('มัดจำ')) {
+          return 'tone-blue';
+        }
+
+        if (
+          text.includes('paid') || 
+          text.includes('full') || 
+          text.includes('จ่ายแล้ว') || 
+          text.includes('โอนแล้ว')) {
+          return 'tone-green';
+        }
+        return 'tone-gray';
+
+      }
+
+      if (
+        text.includes('done') || 
+        text.includes('complete') || 
+        text.includes('finish') || 
+        text.includes('เสร็จ')) {
+        return 'tone-green';
+      }
+
+      if (
+        text.includes('cancel') || 
+        text.includes('hold') || 
+        text.includes('pause') || 
+        text.includes('ยกเลิก') || 
+        text.includes('พัก') || 
+        text.includes('sketching')) {
+        return 'tone-red';
+      }
+
+      if (
+        text.includes('wait') || 
+        text.includes('pending') || 
+        text.includes('รอคิว') || 
+        text.includes('started') ) {
+        return 'tone-gray';
+      }
+
+      if (
+        text.includes('queue')) {
+        return 'tone-blue';
+      }
+      
+      return 'tone-amber';
+    }
+
+    function renderQueueFolders(items) {
+      queueBoard.textContent = '';
+      if (!items || items.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'msg';
+        empty.textContent = 'ขณะนี้ไม่มีคิวคอมมิชชั่น';
+        queueBoard.appendChild(empty);
+        return;
+      }
+
+      items.forEach(function (item) {
+        const folder = document.createElement('div');
+        folder.className = 'folder-item';
+
+        const tab = document.createElement('span');
+        tab.className = 'folder-tab';
+        tab.setAttribute('aria-hidden', 'true');
+
+        const body = document.createElement('div');
+        body.className = 'folder-body';
+
+        const head = document.createElement('div');
+        head.className = 'folder-head';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'folder-row-top';
+
+        const idSpan = document.createElement('span');
+        idSpan.className = 'folder-id';
+        idSpan.textContent = item.id;
+        topRow.appendChild(idSpan);
+
+        if (item.status) {
+          const st = document.createElement('span');
+          st.className =
+            'badge ' +
+            getBadgeTone(item.status, 'status') +
+            (isInProgressText(item.status) ? ' has-green-dot' : '');
+          st.textContent = item.status;
+          topRow.appendChild(st);
+        }
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'folder-row-bottom';
+
+        if (item.process) {
+          const pr = document.createElement('span');
+          pr.className = 'badge ' + getBadgeTone(item.process, 'status');
+          pr.textContent = item.process;
+          bottomRow.appendChild(pr);
+        }
+
+        if (item.account) {
+          const accSpan = document.createElement('span');
+          accSpan.className = 'folder-account';
+          accSpan.textContent = item.account;
+          bottomRow.appendChild(accSpan);
+        }
+
+        head.appendChild(topRow);
+        head.appendChild(bottomRow);
+        body.appendChild(head);
+        folder.appendChild(tab);
+        folder.appendChild(body);
+        queueBoard.appendChild(folder);
+      });
+    }
+
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyEqHOgyazlFxqT1_numVx3nj_k29vgtkTaFqkrlbvdOqM6VkRArhZs-a_ujeh631P37w/exec';
+
+    fetch(API_URL + '?action=queue')
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        const list = res && res.ok && res.queue ? res.queue : new Array();
+        renderQueueFolders(list);
+      })
+      .catch(function () {
+        queueBoard.textContent = 'ไม่สามารดูลำดับคิวได้ในขณะนี้ (ยังสามารถค้นหาชื่อได้)';
+      });
+
+    function showMessage(text) {
+      output.textContent = '';
+      const p = document.createElement('p');
+      p.className = 'msg';
+      p.textContent = text;
+      output.appendChild(p);
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const query = document.getElementById('search-query').value;
+      showMessage('Searching...');
+
+      fetch(API_URL + '?action=search&q=' + encodeURIComponent(query))
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res.ok) {
+            showMessage(res.error);
+            return;
+          }
+          output.textContent = '';
+
+          const heading = document.createElement('div');
+          heading.className = 'section-title';
+          heading.textContent =
+            res.results.length > 1
+              ? 'Details (' + res.results.length + ')'
+              : 'Details';
+          output.appendChild(heading);
+
+          res.results.forEach(function (order) {
+            const block = document.createElement('div');
+            block.className = 'order-block';
+
+            const idRow = document.createElement('div');
+            idRow.className = 'row';
+
+            const idLabel = document.createElement('span');
+            idLabel.className = 'label';
+            idLabel.textContent = 'ID';
+
+            const idGroup = document.createElement('span');
+            idGroup.className = 'id-group';
+
+            const idValue = document.createElement('span');
+            idValue.className = 'value';
+            idValue.textContent = order.id;
+            idGroup.appendChild(idValue);
+
+            if (order.status) {
+              const statusBadge = document.createElement('span');
+              statusBadge.className =
+                'badge ' +
+                getBadgeTone(order.status, 'status') +
+                (isInProgressText(order.status) ? ' has-green-dot' : '');
+              statusBadge.textContent = order.status;
+              idGroup.appendChild(statusBadge);
+            }
+
+            idRow.appendChild(idLabel);
+            idRow.appendChild(idGroup);
+            block.appendChild(idRow);
+
+            order.details.forEach(function (item) {
+              const row = document.createElement('div');
+              row.className = item.label === 'Note' ? 'row row-note' : 'row';
+
+              const label = document.createElement('span');
+              label.className = 'label';
+              label.textContent = item.label;
+
+              const value = document.createElement('span');
+              if (item.badgeType) {
+                value.className = 'value badge ' + getBadgeTone(item.value, item.badgeType);
+              } else {
+                value.className = 'value';
+              }
+              value.textContent = item.value;
+
+              row.appendChild(label);
+              row.appendChild(value);
+              block.appendChild(row);
+            });
+
+            output.appendChild(block);
+          });
+        })
+        .catch(function () {
+          showMessage('Could not load data from the sheet right now.');
+        });
+
+    });
+  </script>
+</body>
+</html>
